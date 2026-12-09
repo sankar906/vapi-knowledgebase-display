@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Knowledge Base Data</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #6366f1;
+            --accent-dark: #4f46e5;
+            --accent-light: #eef2ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --bg-page: #f1f5f9;
+            --bg-white: #ffffff;
+            --radius: 8px;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.1);
+            --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-main);
+            font-size: 13px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── TOP BAR ──────────────────────────────────────── */
+        .top-bar {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+            color: #fff;
+            padding: 12px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .top-bar h1 {
+            font-size: 18px;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(90deg, #fff 0%, #c7d2fe 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .refresh-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 6px 16px;
+            width: 116px;
+            text-align: center;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            transition: background var(--transition), transform var(--transition);
+            backdrop-filter: blur(4px);
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.22);
+            transform: scale(1.03);
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* ── TOOL BANNER ──────────────────────────────────── */
+        .tool-banner {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 28px;
+            flex-shrink: 0;
+            box-shadow: var(--shadow-sm);
+            position: relative;
+            z-index: 50;
+        }
+
+        /* Title row */
+        .banner-title-row {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 50;
+        }
+
+        .tool-name-chip {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+            letter-spacing: -0.2px;
+        }
+
+        .timestamp-chip {
+            display: inline-flex;
+            align-items: center;
+            box-sizing: border-box;
+            font-size: 12px;
+            background: var(--accent-light);
+            color: var(--accent);
+            padding: 6px 16px;
+            border: 1px solid transparent;
+            border-radius: 20px;
+            font-weight: 500;
+        }
+
+        /* Model badge — always visible */
+        .model-badge {
+            display: inline-flex;
+            align-items: center;
+            box-sizing: border-box;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f0fdf4;
+            color: #15803d;
+            border: 1px solid #bbf7d0;
+            padding: 6px 26.5px;
+            /* mathematically offsets the missing dropdown SVG & gap width */
+            border-radius: 20px;
+            transition: opacity var(--transition), transform var(--transition);
+        }
+
+        .model-badge.hidden {
+            display: none;
+        }
+
+        .model-chip-dot {
+            width: 6px;
+            height: 6px;
+            background: #15803d;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* Model dropdown — shown in edit mode */
+        .model-select-wrap {
+            display: none;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .model-select-wrap.visible {
+            display: flex;
+            animation: appleFadeSlideIn 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        @keyframes appleFadeSlideIn {
+            0% {
+                opacity: 0;
+                transform: translateY(-4px) scale(0.97);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .model-select-label {
+            display: none;
+        }
+
+        /* Apple-style Custom Select */
+        .apple-select {
+            position: relative;
+            font-family: inherit;
+        }
+
+        .apple-select-trigger {
+            font-size: 12px;
+            font-weight: 600;
+            box-sizing: border-box;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 6px 16px;
+            background: var(--bg-white);
+            color: var(--text-main);
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+            user-select: none;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.02);
+        }
+
+        .apple-select-trigger:hover {
+            border-color: var(--accent);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .apple-select-trigger:active {
+            transform: scale(0.97);
+        }
+
+        .apple-select.open .apple-select-trigger {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+        }
+
+        .apple-select-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 6px;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+            border-radius: 12px;
+            padding: 6px;
+            z-index: 100;
+            min-width: 100%;
+            width: max-content;
+            max-height: 250px;
+            overflow-y: auto;
+
+            /* Apple drop-down animation */
+            opacity: 0;
+            visibility: hidden;
+            transform: scale(0.95) translateY(-8px);
+            transform-origin: top center;
+            transition: opacity 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+                transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+                visibility 0.25s;
+            pointer-events: none;
+        }
+
+        /* Hide scrollbar for smooth feel */
+        .apple-select-dropdown::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .apple-select-dropdown::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.15);
+            border-radius: 4px;
+        }
+
+        .apple-select.open .apple-select-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .apple-select-option {
+            padding: 8px 12px;
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-main);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.1s, color 0.1s;
+            user-select: none;
+        }
+
+        .apple-select-option:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .apple-select-option.selected {
+            background: var(--accent-light);
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        .apple-select-option.selected:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        /* Messages badge */
+        .msg-badge {
+            display: inline-flex;
+            align-items: center;
+            box-sizing: border-box;
+            gap: 5px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #f1f5f9;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 6px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all var(--transition);
+            font-family: inherit;
+        }
+
+        .msg-badge:hover {
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+
+        /* Status pill */
+        .save-status {
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 12px;
+            border-radius: 20px;
+            opacity: 0;
+            transition: opacity var(--transition);
+        }
+
+        .save-status.visible {
+            opacity: 1;
+        }
+
+        .save-status.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .save-status.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .action-buttons-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-left: auto;
+        }
+
+        /* Action buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+            gap: 5px;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid transparent;
+            font-size: 12px;
+            font-weight: 600;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            box-shadow: var(--shadow-md);
+            filter: brightness(1.05);
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+            box-shadow: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+            filter: none;
+        }
+
+        .btn-edit {
+            background: var(--accent);
+            color: #fff;
+        }
+
+        .btn-save {
+            background: var(--success);
+            color: #fff;
+        }
+
+        .btn-cancel {
+            background: var(--bg-page);
+            color: var(--text-muted);
+            border: 1px solid var(--border);
+        }
+
+        .btn-cancel:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-cancel.hidden {
+            opacity: 0;
+            width: 0;
+            padding-left: 0;
+            padding-right: 0;
+            margin-left: -8px;
+            /* Offset the gap */
+            border-width: 0;
+            overflow: hidden;
+            pointer-events: none;
+            transform: translateX(10%);
+        }
+
+        #primaryBtn {
+            min-width: 92px;
+        }
+
+        /* Description row */
+        .banner-desc-row {
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+        }
+
+        #toolDescText {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: normal;
+            transition: opacity var(--transition);
+            /* match inline-input height to prevent layout shift */
+            padding: 5px 0;
+            border-top: 1.5px solid transparent;
+            border-bottom: 1.5px solid transparent;
+            display: block;
+        }
+
+        /* ── INLINE INPUTS ────────────────────────────────── */
+        .inline-input {
+            border: 1.5px solid var(--accent);
+            border-radius: 6px;
+            padding: 5px 10px;
+            font-size: 12px;
+            font-family: inherit;
+            outline: none;
+            background: var(--bg-white);
+            color: var(--text-main);
+            transition: box-shadow var(--transition), border-color var(--transition);
+            animation: fadeSlideIn var(--transition) both;
+        }
+
+        .inline-input:focus {
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+        }
+
+        #toolDescInput {
+            width: 100%;
+            display: none;
+        }
+
+        #toolDescInput.visible {
+            display: block;
+        }
+
+        @keyframes fadeSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-4px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── MAIN LAYOUT ──────────────────────────────────── */
+        .main {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* ── LEFT PANEL ───────────────────────────────────── */
+        .left-panel {
+            width: 26%;
+            flex-shrink: 0;
+            background: var(--bg-white);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 14px 18px 10px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            background: #fafafa;
+        }
+
+        .kb-list {
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        .kb-item {
+            padding: 12px 18px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+            transition: background var(--transition), border-left-color var(--transition);
+            border-left: 3px solid transparent;
+        }
+
+        .kb-item:hover {
+            background: var(--accent-light);
+        }
+
+        .kb-item.active {
+            background: var(--accent-light);
+            border-left-color: var(--accent);
+        }
+
+        .kb-item.active .kb-name {
+            color: var(--accent);
+        }
+
+        .kb-name {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-main);
+            margin-bottom: 3px;
+            transition: color var(--transition);
+        }
+
+        .kb-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: normal;
+            margin-bottom: 5px;
+            transition: opacity var(--transition);
+            /* match inline-input height to prevent layout shift */
+            padding: 5px 0;
+            border-top: 1.5px solid transparent;
+            border-bottom: 1.5px solid transparent;
+            min-height: 25px;
+            display: flex;
+            align-items: center;
+        }
+
+        .kb-desc-input {
+            width: 100%;
+            margin-bottom: 5px;
+            font-size: 11px;
+            display: none;
+        }
+
+        .kb-desc-input.visible {
+            display: block;
+            animation: fadeSlideIn 0.2s both;
+        }
+
+        .kb-file-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 10px;
+            color: var(--text-muted);
+            background: var(--bg-page);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2px 8px;
+            margin-top: 2px;
+        }
+
+        /* ── RIGHT PANEL ──────────────────────────────────── */
+        .right-panel {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-white);
+        }
+
+        .file-card {
+            background: var(--bg-white);
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        .file-card-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 8px;
+        }
+
+        .file-content {
+            background: #f8fafc;
+            padding: 12px;
+            border-radius: 6px;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+            line-height: 1.6;
+        }
+
+        .file-text-inner {
+            white-space: pre-wrap;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 9px;
+            animation: scrollUpData 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+        }
+
+        @keyframes scrollUpData {
+            0% {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ── STATES ───────────────────────────────────────── */
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spin-icon {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        .loading-spinner {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            min-height: 150px;
+            /* fallback */
+            gap: 12px;
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .spinner-circle {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--border);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        .main-loader-overlay {
+            position: absolute;
+            inset: 0;
+            background: rgba(241, 245, 249, 0.6);
+            /* --bg-page */
+            backdrop-filter: blur(4px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+        }
+
+        .main-loader-overlay.active {
+            display: flex;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            background: #fee2e2;
+            padding: 14px;
+            border-radius: var(--radius);
+            border: 1px solid #fca5a5;
+            margin: 16px;
+        }
+
+        .placeholder {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex: 1;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        /* ── MODAL ────────────────────────────────────────── */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(3px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+            pointer-events: auto;
+        }
+
+        .modal-box {
+            background: var(--bg-white);
+            border-radius: 20px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            overflow: hidden;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .modal-overlay.active .modal-box {
+            transform: scale(1) translateY(0);
+        }
+
+        .modal-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f8fafc;
+        }
+
+        .modal-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .modal-close-icon {
+            cursor: pointer;
+            font-size: 18px;
+            color: var(--text-muted);
+            line-height: 1;
+        }
+
+        .modal-close-icon:hover {
+            color: var(--danger);
+        }
+
+        .modal-body {
+            padding: 16px 20px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .msg-item {
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+        }
+
+        .msg-type {
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--accent);
+            background: var(--accent-light);
+            padding: 3px 8px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+
+        .msg-input {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+            transition: border-color var(--transition);
+        }
+
+        .msg-input:focus {
+            border-color: var(--accent);
+        }
+
+        .msg-text-readonly {
+            font-size: 12px;
+            color: var(--text-main);
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+
+        /* Dynamic form styles */
+        .msg-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .msg-field {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .msg-field label {
+            width: 90px;
+            flex-shrink: 0;
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .msg-select {
+            flex: 1;
+            padding: 5px 8px;
+            font-size: 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color var(--transition);
+            background: #fff;
+        }
+
+        .msg-select:focus {
+            border-color: var(--accent);
+        }
+
+        .msg-checkbox {
+            cursor: pointer;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            padding: 4px;
+            font-size: 14px;
+            border-radius: 4px;
+            transition: all var(--transition);
+            line-height: 1;
+        }
+
+        .btn-icon:hover {
+            color: var(--danger);
+            background: #fee2e2;
+        }
+
+        .footer-left-btn {
+            background: #e2e8f0;
+            color: var(--text-main);
+            border: none;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background var(--transition);
+        }
+
+        .footer-left-btn:hover {
+            background: #cbd5e1;
+        }
+
+        .modal-footer {
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            text-align: right;
+            background: #f8fafc;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Header -->
+    <div class="top-bar">
+        <h1>⚡ Knowledge Base Data</h1>
+        <button id="refreshBtn" class="refresh-btn" onclick="fetchData()">Refresh</button>
+    </div>
+
+    <!-- Blur wrapper for everything below top bar -->
+    <div style="position: relative; flex: 1; display: flex; flex-direction: column; overflow: hidden;">
+        <!-- Global loader overlay -->
+        <div id="mainLoader" class="main-loader-overlay">
+            <div class="loading-spinner">
+                <div class="spinner-circle"></div>
+                <div class="loading-text">Loading</div>
+            </div>
+        </div>
+
+        <!-- Tool banner -->
+        <div class="tool-banner" id="toolBanner">
+
+            <!-- Title row -->
+            <div class="banner-title-row">
+                <span class="tool-name-chip" id="toolName"></span>
+                <span class="timestamp-chip" id="toolUpdated"></span>
+
+                <!-- Model: badge (normal) → select (edit) -->
+                <div class="model-badge" id="modelBadge">
+                    <span class="model-chip-dot"></span>
+                    <span id="modelBadgeText"></span>
+                </div>
+                <div class="model-select-wrap" id="modelSelectWrap">
+                    <select id="modelEditSelect" style="display:none;">
+                        <option value="gemini-3-flash-preview">gemini-3-flash-preview</option>
+                        <option value="gemini-2.5-pro">gemini-2.5-pro</option>
+                        <option value="gemini-2.5-flash">gemini-2.5-flash</option>
+                        <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
+                        <option value="gemini-2.0-flash-thinking-exp">gemini-2.0-flash-thinking-exp</option>
+                        <option value="gemini-2.0-pro-exp-02-05">gemini-2.0-pro-exp-02-05</option>
+                        <option value="gemini-2.0-flash">gemini-2.0-flash</option>
+                        <option value="gemini-2.0-flash-lite">gemini-2.0-flash-lite</option>
+                        <option value="gemini-2.0-flash-exp">gemini-2.0-flash-exp</option>
+                        <option value="gemini-2.0-flash-realtime-exp">gemini-2.0-flash-realtime-exp</option>
+                        <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+                        <option value="gemini-1.5-flash-002">gemini-1.5-flash-002</option>
+                        <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+                        <option value="gemini-1.5-pro-002">gemini-1.5-pro-002</option>
+                        <option value="gemini-1.0-pro">gemini-1.0-pro</option>
+                    </select>
+                    <div class="apple-select" id="appleModelSelect">
+                        <div class="apple-select-trigger" onclick="toggleAppleSelect()">
+                            <span id="appleSelectValue">gemini-2.5-pro</span>
+                            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"></polyline>
+                            </svg>
+                        </div>
+                        <div class="apple-select-dropdown" id="appleSelectDropdown"></div>
+                    </div>
+                </div>
+
+                <button class="msg-badge" onclick="openMessagesModal()">Messages</button>
+
+                <span id="saveStatus" class="save-status"></span>
+
+                <!-- Buttons -->
+                <div class="action-buttons-wrap">
+                    <button class="btn btn-cancel hidden" id="cancelBtn" onclick="cancelEdit()">Cancel</button>
+                    <button class="btn btn-edit" id="primaryBtn" onclick="enterEditMode()">Edit Tool</button>
+                </div>
+            </div>
+
+            <!-- Description row -->
+            <div class="banner-desc-row">
+                <span id="toolDescText"></span>
+                <input type="text" id="toolDescInput" class="inline-input" placeholder="Tool description…" />
+            </div>
+        </div>
+
+        <!-- Main layout -->
+        <div class="main" style="position: relative;">
+
+            <!-- Left panel -->
+            <div class="left-panel">
+                <div class="panel-header">Categories</div>
+                <div class="kb-list" id="kbList">
+                </div>
+            </div>
+
+            <!-- Right panel -->
+            <div class="right-panel" id="rightPanel">
+                <div class="placeholder">Select a category to view its content.</div>
+            </div>
+        </div>
+    </div> <!-- End blur wrapper -->
+
+    <!-- Messages Modal -->
+    <div class="modal-overlay" id="messagesModal">
+        <div class="modal-box">
+            <div class="modal-header">
+                <div class="modal-title">Messages</div>
+                <div class="modal-close-icon" onclick="closeMessagesModal()">✕</div>
+            </div>
+            <div class="modal-body" id="messagesModalBody"></div>
+            <div class="modal-footer" style="display:flex; justify-content:space-between; align-items:center;">
+                <button class="footer-left-btn hidden" id="btnAddMessage" onclick="addMessage()">+ Add Message</button>
+                <button class="btn btn-edit" style="margin:0" onclick="closeMessagesModal()">Done</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ── CONFIG ──────────────────────────────────────────────────────────
+        // All VAPI calls go through our own /api proxy (a Cloudflare Pages
+        // Function). The secret VAPI key is attached server-side and never
+        // reaches the browser. Nothing sensitive lives in this file.
+        const API_BASE = '/api';
+        const TOOL_ID = 'ab67d816-0cad-42f8-a16b-dc15b2a04428';
+        // ────────────────────────────────────────────────────────────────────
+
+        const JSON_HEADERS = {
+            'Content-Type': 'application/json'
+        };
+
+        let globalData = null;
+        let isEditMode = false;
+        let editedMessages = null;
+        let refreshDotsInterval = null;
+
+        // ── FETCH ────────────────────────────────────────────────────────────
+        async function fetchData() {
+            const refreshBtn = document.getElementById('refreshBtn');
+            refreshBtn.disabled = true;
+
+            let dots = 1;
+            refreshBtn.innerHTML = '<span>Refreshing</span><span id="rdots" style="display:inline-block; width:14px; text-align:left;">.</span>';
+            const rdots = document.getElementById('rdots');
+
+            refreshDotsInterval = setInterval(() => {
+                dots = (dots % 3) + 1;
+                if (rdots) rdots.textContent = '.'.repeat(dots);
+            }, 350);
+
+            document.getElementById('mainLoader').classList.add('active');
+            if (isEditMode) cancelEdit();
+
+            try {
+                const toolRes = await fetch(`${API_BASE}/tool/${TOOL_ID}`);
+                if (!toolRes.ok) throw new Error(`Tool fetch failed: ${toolRes.status}`);
+                const toolData = await toolRes.json();
+                const kbs = toolData.knowledgeBases || [];
+
+                const results = [];
+                for (const kb of kbs) {
+                    const kbData = { name: kb.name, description: kb.description, files: [] };
+                    for (const fileId of (kb.fileIds || [])) {
+                        try {
+                            const fRes = await fetch(`${API_BASE}/file/${fileId}`);
+                            if (!fRes.ok) continue;
+                            const meta = await fRes.json();
+                            let content = '';
+                            if (meta.url) content = await (await fetch(meta.url)).text();
+                            kbData.files.push({ id: fileId, name: meta.name, updatedAt: meta.updatedAt || null, content });
+                        } catch (e) { console.error('File error:', e); }
+                    }
+                    results.push(kbData);
+                }
+
+                globalData = {
+                    toolName: toolData.function?.name || 'Unknown',
+                    toolDesc: toolData.function?.description || '',
+                    toolUpdatedAt: toolData.updatedAt || null,
+                    rawToolData: toolData,
+                    knowledgeBases: results
+                };
+
+                renderBanner();
+                renderLeft();
+                selectKB(0);
+
+            } catch (err) {
+                document.getElementById('rightPanel').innerHTML =
+                    `<div class="error-msg"><strong>Error:</strong> ${err.message}</div>`;
+                console.error(err);
+            } finally {
+                if (refreshDotsInterval) clearInterval(refreshDotsInterval);
+                refreshBtn.disabled = false;
+                refreshBtn.innerHTML = 'Refresh';
+                document.getElementById('mainLoader').classList.remove('active');
+            }
+        }
+
+        // ── RENDER BANNER ────────────────────────────────────────────────────
+        function renderBanner() {
+            const raw = globalData.rawToolData;
+            const rawKBs = raw.knowledgeBases || [];
+            const model = rawKBs.length > 0 ? rawKBs[0].model : '—';
+
+            document.getElementById('toolName').textContent = globalData.toolName;
+            document.getElementById('toolUpdated').textContent =
+                globalData.toolUpdatedAt ? new Date(globalData.toolUpdatedAt).toLocaleString() : 'N/A';
+            document.getElementById('toolDescText').textContent = globalData.toolDesc;
+
+            // Model badge
+            document.getElementById('modelBadgeText').textContent = model;
+
+            // Pre-select in dropdown
+            const sel = document.getElementById('modelEditSelect');
+            const opt = Array.from(sel.options).find(o => o.value === model);
+            if (opt) sel.value = model;
+
+            // Sync Apple custom select
+            const appleValContainer = document.getElementById('appleSelectValue');
+            if (appleValContainer) {
+                appleValContainer.textContent = model;
+                if (typeof renderAppleOptions === 'function') renderAppleOptions();
+            }
+        }
+
+        // ── RENDER LEFT ──────────────────────────────────────────────────────
+        function renderLeft() {
+            const kbList = document.getElementById('kbList');
+            kbList.innerHTML = '';
+            globalData.knowledgeBases.forEach((kb, i) => {
+                const item = document.createElement('div');
+                item.className = 'kb-item' + (i === 0 ? ' active' : '');
+                item.id = 'kb-item-' + i;
+                item.onclick = () => selectKB(i);
+
+                const files = kb.files.map(f => f.name).join(', ') || 'No files';
+                item.innerHTML = `
+                    <div class="kb-name">${kb.name}</div>
+                    <div class="kb-desc" id="kbDescText_${i}">${kb.description || ''}</div>
+                    <input type="text"
+                           class="inline-input kb-desc-input"
+                           id="kbDescInput_${i}"
+                           value="${(kb.description || '').replace(/"/g, '&quot;')}"
+                           placeholder="KB description…" />
+                    <div class="kb-file-tag">${files}</div>
+                `;
+                kbList.appendChild(item);
+            });
+        }
+
+        // ── SELECT KB ────────────────────────────────────────────────────────
+        function selectKB(index) {
+            document.querySelectorAll('.kb-item').forEach((el, i) =>
+                el.classList.toggle('active', i === index));
+
+            const kb = globalData.knowledgeBases[index];
+            const rightPanel = document.getElementById('rightPanel');
+
+            if (kb.files && kb.files.length > 0) {
+                rightPanel.innerHTML = kb.files.map(file => {
+                    const ts = file.updatedAt
+                        ? new Date(file.updatedAt).toLocaleString() : 'N/A';
+                    return `
+                        <div class="file-card">
+                            <div class="file-card-header">
+                                <span class="timestamp-chip">${ts}</span>
+                            </div>
+                            <div class="file-content">
+                                <div class="file-text-inner">${escapeHTML(file.content)}</div>
+                            </div>
+                        </div>`;
+                }).join('');
+            } else {
+                rightPanel.innerHTML = '<div class="placeholder">No files found for this category.</div>';
+            }
+        }
+
+        function escapeHTML(s) {
+            if (!s) return '';
+            return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+        }
+
+        // ── EDIT MODE ────────────────────────────────────────────────────────
+        function enterEditMode() {
+            isEditMode = true;
+            const raw = globalData.rawToolData;
+            const rawKBs = raw.knowledgeBases || [];
+
+            editedMessages = JSON.parse(JSON.stringify(raw.messages || []));
+
+            // Tool description: hide text, show input
+            document.getElementById('toolDescText').style.display = 'none';
+            document.getElementById('toolDescInput').classList.add('visible');
+            document.getElementById('toolDescInput').value = raw.function?.description || '';
+
+            // Model: hide badge, show select (with current model pre-selected)
+            document.getElementById('modelBadge').classList.add('hidden');
+            document.getElementById('modelSelectWrap').classList.add('visible');
+
+            // Buttons: change primary button to Save, show Cancel
+            const pBtn = document.getElementById('primaryBtn');
+            pBtn.className = 'btn btn-save';
+            pBtn.innerHTML = 'Save';
+            pBtn.onclick = saveChanges;
+            document.getElementById('cancelBtn').classList.remove('hidden');
+
+            clearStatus();
+
+            // KB descriptions
+            rawKBs.forEach((_, i) => {
+                const txt = document.getElementById(`kbDescText_${i}`);
+                const inp = document.getElementById(`kbDescInput_${i}`);
+                if (txt) txt.style.display = 'none';
+                if (inp) inp.classList.add('visible');
+            });
+        }
+
+        function cancelEdit() {
+            isEditMode = false;
+
+            // Restore tool description
+            document.getElementById('toolDescText').style.display = '';
+            document.getElementById('toolDescInput').classList.remove('visible');
+
+            // Restore model badge
+            document.getElementById('modelBadge').classList.remove('hidden');
+            document.getElementById('modelSelectWrap').classList.remove('visible');
+
+            // Buttons: change primary button back to Edit, hide Cancel
+            const pBtn = document.getElementById('primaryBtn');
+            pBtn.className = 'btn btn-edit';
+            pBtn.innerHTML = 'Edit Tool';
+            pBtn.onclick = enterEditMode;
+            document.getElementById('cancelBtn').classList.add('hidden');
+
+            editedMessages = null;
+            clearStatus();
+
+            // KB descriptions
+            const rawKBs = globalData.rawToolData?.knowledgeBases || [];
+            rawKBs.forEach((_, i) => {
+                const txt = document.getElementById(`kbDescText_${i}`);
+                const inp = document.getElementById(`kbDescInput_${i}`);
+                if (txt) txt.style.display = '';
+                if (inp) inp.classList.remove('visible');
+            });
+        }
+
+        // ── SAVE ─────────────────────────────────────────────────────────────
+        async function saveChanges() {
+            const saveBtn = document.getElementById('primaryBtn');
+            const toolDesc = document.getElementById('toolDescInput').value.trim();
+            const model = document.getElementById('modelEditSelect').value;
+
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Saving…';
+            clearStatus();
+
+            const raw = globalData.rawToolData;
+            const rawKBs = raw.knowledgeBases || [];
+
+            const fnBlock = {
+                ...(raw.function || {}),
+                description: toolDesc
+            };
+
+            const updatedKBs = rawKBs.map((kb, i) => ({
+                ...kb,
+                model: model,
+                description: (document.getElementById(`kbDescInput_${i}`)?.value || '').trim()
+            }));
+
+            // Messages: use edited ones during edit mode, else original
+            const patchBody = {
+                function: fnBlock,
+                knowledgeBases: updatedKBs,
+                ...(editedMessages ? { messages: editedMessages } : (raw.messages ? { messages: raw.messages } : {}))
+            };
+
+            try {
+                const res = await fetch(`${API_BASE}/tool/${TOOL_ID}`, {
+                    method: 'PATCH',
+                    headers: JSON_HEADERS,
+                    body: JSON.stringify(patchBody)
+                });
+
+                if (!res.ok) {
+                    const errBody = await res.text();
+                    throw new Error(`HTTP ${res.status}: ${errBody}`);
+                }
+
+                const updated = await res.json();
+
+                // Sync global state
+                globalData.rawToolData = updated;
+                globalData.toolDesc = updated.function?.description || toolDesc;
+                globalData.knowledgeBases = globalData.knowledgeBases.map((kb, i) => ({
+                    ...kb,
+                    description: updatedKBs[i]?.description ?? kb.description
+                }));
+                editedMessages = null;
+
+                // Update visible texts
+                document.getElementById('toolDescText').textContent = globalData.toolDesc;
+                document.getElementById('modelBadgeText').textContent = model;
+                rawKBs.forEach((_, i) => {
+                    const newDesc = updatedKBs[i]?.description ?? '';
+                    const txt = document.getElementById(`kbDescText_${i}`);
+                    if (txt) txt.textContent = newDesc;
+                });
+
+                showStatus('success', 'Saved!');
+                setTimeout(() => cancelEdit(), 1400);
+
+            } catch (err) {
+                showStatus('error', err.message);
+                console.error(err);
+            } finally {
+                saveBtn.disabled = false;
+                saveBtn.textContent = 'Save';
+            }
+        }
+
+        // ── STATUS ───────────────────────────────────────────────────────────
+        function showStatus(type, msg) {
+            const el = document.getElementById('saveStatus');
+            el.className = 'save-status ' + type + ' visible';
+            el.textContent = msg;
+        }
+        function clearStatus() {
+            const el = document.getElementById('saveStatus');
+            el.className = 'save-status';
+            el.textContent = '';
+        }
+
+        // ── MESSAGES MODAL ───────────────────────────────────────────────────
+        function openMessagesModal() {
+            document.getElementById('messagesModal').classList.add('active');
+            renderMessagesList();
+        }
+
+        function closeMessagesModal() {
+            document.getElementById('messagesModal').classList.remove('active');
+        }
+
+        function renderMessagesList() {
+            const bodyDiv = document.getElementById('messagesModalBody');
+            bodyDiv.innerHTML = '';
+
+            // Toggle Add Message button
+            const addBtn = document.getElementById('btnAddMessage');
+            if (addBtn) {
+                if (isEditMode) addBtn.classList.remove('hidden');
+                else addBtn.classList.add('hidden');
+            }
+
+            const msgs = isEditMode ? (editedMessages || []) : (globalData?.rawToolData?.messages || []);
+
+            if (!msgs.length) {
+                bodyDiv.innerHTML = '<div style="color:var(--text-muted);font-size:12px;text-align:center;padding:20px;">No messages found.</div>';
+                return;
+            }
+
+            msgs.forEach((msg, i) => {
+                const item = document.createElement('div');
+                item.className = 'msg-item';
+
+                if (isEditMode) {
+                    const typeSel = `
+                        <select class="msg-select" onchange="changeMessageType(${i}, this.value)" style="max-width:200px; font-weight:600; color:var(--accent);">
+                            <option value="request-start" ${msg.type === 'request-start' ? 'selected' : ''}>request-start</option>
+                            <option value="request-response-delayed" ${msg.type === 'request-response-delayed' ? 'selected' : ''}>request-response-delayed</option>
+                            <option value="request-complete" ${msg.type === 'request-complete' ? 'selected' : ''}>request-complete</option>
+                            <option value="request-failed" ${msg.type === 'request-failed' ? 'selected' : ''}>request-failed</option>
+                        </select>
+                    `;
+
+                    let extras = '';
+                    if (msg.type === 'request-start') {
+                        extras = `
+                            <div class="msg-field">
+                                <label>Blocking Data</label>
+                                <input type="checkbox" class="msg-checkbox" ${msg.blocking ? 'checked' : ''} onchange="updateMsgField(${i}, 'blocking', this.checked)"/>
+                            </div>
+                        `;
+                    } else if (msg.type === 'request-response-delayed') {
+                        extras = `
+                            <div class="msg-field">
+                                <label>Delay (ms)</label>
+                                <input type="number" class="msg-input" style="width:100px;" value="${msg.timingMilliseconds || ''}" oninput="updateMsgField(${i}, 'timingMilliseconds', parseInt(this.value)||0)" placeholder="e.g. 5000" />
+                            </div>
+                        `;
+                    } else if (msg.type === 'request-complete' || msg.type === 'request-failed') {
+                        extras = `
+                            <div class="msg-field">
+                                <label>Role</label>
+                                <select class="msg-select" onchange="updateMsgField(${i}, 'role', this.value)">
+                                    <option value="" ${!msg.role ? 'selected' : ''}>default</option>
+                                    <option value="assistant" ${msg.role === 'assistant' ? 'selected' : ''}>assistant</option>
+                                    <option value="system" ${msg.role === 'system' ? 'selected' : ''}>system</option>
+                                </select>
+                            </div>
+                            <div class="msg-field">
+                                <label>End Call</label>
+                                <input type="checkbox" class="msg-checkbox" ${msg.endCallAfterSpokenEnabled ? 'checked' : ''} onchange="updateMsgField(${i}, 'endCallAfterSpokenEnabled', this.checked)"/>
+                            </div>
+                        `;
+                    }
+
+                    item.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            ${typeSel}
+                            <button class="btn-icon" onclick="deleteMessage(${i})" title="Delete Message">✕</button>
+                        </div>
+                        <div class="msg-grid">
+                            <div class="msg-field" style="align-items:flex-start;">
+                                <label style="margin-top:6px;">Content</label>
+                                <textarea class="msg-input" rows="2" style="resize:vertical;" oninput="updateMsgField(${i}, 'content', this.value)">${escapeHTML(msg.content || '')}</textarea>
+                            </div>
+                            ${extras}
+                        </div>
+                    `;
+                } else {
+                    let tags = [];
+                    if (msg.type === 'request-start' && msg.blocking) tags.push('Blocking');
+                    if (msg.type === 'request-response-delayed' && msg.timingMilliseconds) tags.push(msg.timingMilliseconds + 'ms');
+                    if (msg.role) tags.push('Role: ' + msg.role);
+                    if (msg.endCallAfterSpokenEnabled) tags.push('Ends Call');
+
+                    item.innerHTML = `
+                        <div style="display:flex; justify-content:space-between; margin-bottom: 6px; align-items:flex-start;">
+                            <div class="msg-type">${escapeHTML(msg.type || 'unknown')}</div>
+                            ${tags.length ? `<div style="font-size:10px; color:var(--text-muted); font-weight:600;">${tags.join(' &bull; ')}</div>` : ''}
+                        </div>
+                        <div class="msg-text-readonly">${escapeHTML(msg.content || '(empty)')}</div>
+                    `;
+                }
+                bodyDiv.appendChild(item);
+            });
+        }
+
+        function updateMsgField(index, field, val) {
+            if (editedMessages && editedMessages[index]) {
+                editedMessages[index][field] = val;
+            }
+        }
+
+        function changeMessageType(index, newType) {
+            if (!editedMessages || !editedMessages[index]) return;
+            const msg = editedMessages[index];
+            msg.type = newType;
+            // Clean up irrelevant fields
+            delete msg.timingMilliseconds;
+            delete msg.blocking;
+            delete msg.role;
+            delete msg.endCallAfterSpokenEnabled;
+            renderMessagesList();
+        }
+
+        function addMessage() {
+            if (!editedMessages) return;
+            editedMessages.push({
+                type: 'request-start',
+                content: ''
+            });
+            renderMessagesList();
+
+            // scroll to bottom
+            setTimeout(() => {
+                const bodyDiv = document.getElementById('messagesModalBody');
+                bodyDiv.scrollTop = bodyDiv.scrollHeight;
+            }, 50);
+        }
+
+        function deleteMessage(index) {
+            if (!editedMessages) return;
+            editedMessages.splice(index, 1);
+            renderMessagesList();
+        }
+
+        // Close modal on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeMessagesModal();
+            }
+        });
+
+        // ── Custom Apple Select Logic ──────────────────────────────────────────
+        function toggleAppleSelect() {
+            document.getElementById('appleModelSelect').classList.toggle('open');
+        }
+
+        function selectAppleOption(val) {
+            document.getElementById('modelEditSelect').value = val;
+            document.getElementById('appleSelectValue').textContent = val;
+            document.getElementById('appleModelSelect').classList.remove('open');
+            renderAppleOptions();
+        }
+
+        function renderAppleOptions() {
+            const sel = document.getElementById('modelEditSelect');
+            const dropdown = document.getElementById('appleSelectDropdown');
+            dropdown.innerHTML = '';
+            Array.from(sel.options).forEach(opt => {
+                const div = document.createElement('div');
+                div.className = 'apple-select-option' + (sel.value === opt.value ? ' selected' : '');
+                div.textContent = opt.value;
+                div.onclick = (e) => {
+                    e.stopPropagation();
+                    selectAppleOption(opt.value);
+                };
+                dropdown.appendChild(div);
+            });
+            document.getElementById('appleSelectValue').textContent = sel.value;
+        }
+
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('appleModelSelect');
+            if (wrap && !wrap.contains(e.target)) {
+                wrap.classList.remove('open');
+            }
+        });
+
+        // ───────────────────────────────────────────────────────────────────────
+
+        fetchData();
+    </script>
+</body>
+
+</html>
